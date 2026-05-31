@@ -11,7 +11,7 @@ init_yaw: 1.5741
 is_360lidar: true
 polar_resolution: 0.4
 downsample_res: 0.1
-vertical_fov: 178.0
+vertical_fov: 120
 sensing_blind: 0.1
 sensing_horizon: 70
 sensing_rate: 10

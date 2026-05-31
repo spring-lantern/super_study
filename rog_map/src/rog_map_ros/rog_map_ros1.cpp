@@ -11,4 +11,3 @@
 #endif
 
 #include "rog_map_ros/rog_map_ros1.hpp"
-#include "rog_map_ros/rog_map_ros2.hpp"
