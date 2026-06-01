@@ -1,7 +1,7 @@
 fsm:
   click_goal_en: true
   click_goal_topic: "/goal"
-  click_height: 1.5
+  click_height: -10.0
   click_yaw_en: true
   replan_rate: 15.0
   cmd_topic: "/planning/pos_cmd"
@@ -109,14 +109,14 @@ rog_map:
   inflation_step: 2
   unk_inflation_en: false
   unk_inflation_step: 1
-  map_size: [ 50,50,6 ]
+  map_size: [ 50,50,20 ]
   # If the map rolling is disable, the map origin [m] should be set.
   fix_map_origin: [ 0,0,1.5 ]
   frontier_extraction_en: false
 
   # Virtual ceil and ground
-  virtual_ceil_height: 3.5
-  virtual_ground_height: -0.1
+  virtual_ceil_height: 55.0
+  virtual_ground_height: -30.0
 
   load_pcd_en: false
 
@@ -149,9 +149,9 @@ rog_map:
     # The frame rate of visualization [Hz], if set to 0, the visualization will not be triggered by frame.
     frame_rate: 0
     # visualization range along the odom [m].
-    range: [ 15, 15,4 ]
+    range: [ 15, 15, 15]
     frame_id: "world"
-    pub_unknown_map_en: false
+    pub_unknown_map_en: true
 
   # Intensity filter for input point cloud. If the point intensity is less than this value,
   # it will be ignored (to avoid noise like dusk).
@@ -164,9 +164,9 @@ rog_map:
   raycasting:
     # if disable, the map will only maintain occupied information, and all other grid
     # will be considered as unknown.
-    enable: false
+    enable: true
     batch_update_size: 1
-    local_update_box: [ 100,100,5 ]
+    local_update_box: [ 100,100,20 ]
     # The range of raycasting [m].
     ray_range: [0.5, 100 ]
 

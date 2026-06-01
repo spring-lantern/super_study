@@ -1,5 +1,5 @@
 #############| For UAV simulation |#################################
-pcd_name: "random_map_150.pcd"
+pcd_name: "smokestack.pcd"
 mesh_resource: "package://perfect_drone_sim/meshes/yunque-M.dae"
 init_position:
   x: 0
@@ -11,7 +11,7 @@ init_yaw: 1.5741
 is_360lidar: true
 polar_resolution: 0.4
 downsample_res: 0.1
-vertical_fov: 120
+vertical_fov: 178.0
 sensing_blind: 0.1
 sensing_horizon: 70
 sensing_rate: 10
@@ -22,7 +22,7 @@ print_time_consumption: false
 #  GENERAL_360 = 2,
 #  MID_360 = 3
 #  };
-lidar_type: 2
+lidar_type: 3
 depth_image_en: false
 
 
