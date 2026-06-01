@@ -171,7 +171,7 @@ namespace marsim {
     void MarsimRender::render_pointcloud(
         const Eigen::Vector3f& camera_pos,
         const Eigen::Quaternionf& camera_q,
-        const decimal_t& t_pattern_start,
+        double t_pattern_start,
         pcl::PointCloud<PointType>::Ptr output_pointcloud
     ) {
         ScopeTimer timer("TOTAL", cfg_.print_time_consumption);
@@ -239,15 +239,23 @@ namespace marsim {
                 decimal_t point_duration = 1.0 / 200000.0;
 
                 decimal_t t_duration = 1.0 / cfg_.sensing_rate;
-                decimal_t t_start = t_pattern_start;
-
                 //        decimal_t scale_x = 0.48 * cfg_.width / 2.0;
                 //        decimal_t scale_y = 0.43 * cfg_.height / 2.0;
                 decimal_t PI = 3.141519265357;
 
-                for (decimal_t t_i = t_start; t_i < t_start + t_duration; t_i = t_i + point_duration) {
-                    int x = (int(-round(-62050.63 * t_i + 3.11 * cos(314159.2 * t_i) * sin(628.318 * 2 * t_i))) % 360) /
-                        cfg_.polar_resolution;
+                // MID_360 uses a time-based scan pattern. perfect_drone feeds t_pattern_start as a
+                // RELATIVE timestamp (seconds since first frame, double), so it stays small and the
+                // pattern evolves continuously (true non-repetitive behaviour). We still iterate with
+                // an integer counter rather than `for(float t_i ...; t_i += point_duration)`, because
+                // a float accumulator stalls once the time exceeds ~42 s (point_duration < float ULP).
+                const int n_pts = (int) std::round((double) t_duration / (double) point_duration);
+                const double t_base = t_pattern_start;
+                for (int k = 0; k < n_pts; k++) {
+                    const double t_i = t_base + (double) k * (double) point_duration;
+                    double az = -std::round(-62050.63 * t_i + 3.11 * cos(314159.2 * t_i) * sin(628.318 * 2 * t_i));
+                    az = fmod(az, 360.0);
+                    if (az < 0) az += 360.0;
+                    int x = (int) (az / cfg_.polar_resolution);
                     int y = round(
                             25.5 * cos(20 * PI * t_i) + 4 * cos(2 * PI / 0.006 * t_i) * cos(10000 * PI * t_i) + 22.5) /
                         cfg_.polar_resolution + round(0.5 * cfg_.height);

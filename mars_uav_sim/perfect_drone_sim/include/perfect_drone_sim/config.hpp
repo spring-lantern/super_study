@@ -23,6 +23,7 @@ namespace perfect_drone {
         Eigen::Vector3d init_pos;
         double init_yaw;
         double sensing_rate;
+        double lidar_pitch_deg;   // forward (nose-down) LiDAR mounting tilt, degrees
 
         Config() = default;
 
@@ -35,6 +36,9 @@ namespace perfect_drone {
             loader.LoadParam("init_position/z", init_pos.z(), 1.5);
             loader.LoadParam("init_yaw", init_yaw, 0.0);
             loader.LoadParam("sensing_rate", sensing_rate, 10.0);
+            // Forward mounting tilt of the LiDAR in degrees (positive = nose-down, i.e. the sensor
+            // looks down-forward; rotation about the body Y axis). 0 = level (default).
+            loader.LoadParam("lidar_pitch_deg", lidar_pitch_deg, 0.0);
         }
     };
 }

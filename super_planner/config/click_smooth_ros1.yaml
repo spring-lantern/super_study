@@ -15,7 +15,7 @@ super_planner:
   use_fov_cut: false
   print_log: false
   visual_process: false
-  frontend_in_known_free: false
+  frontend_in_known_free: true
   goal_yaw_en: true
   goal_vel_en: false
   corridor_bound_dis: 1.0
@@ -107,7 +107,7 @@ rog_map:
   resolution: 0.1
   inflation_resolution: 0.2
   inflation_step: 2
-  unk_inflation_en: false
+  unk_inflation_en: true
   unk_inflation_step: 1
   map_size: [ 50,50,20 ]
   # If the map rolling is disable, the map origin [m] should be set.
@@ -115,8 +115,8 @@ rog_map:
   frontier_extraction_en: false
 
   # Virtual ceil and ground
-  virtual_ceil_height: 55.0
-  virtual_ground_height: -30.0
+  virtual_ceil_height: 60.0
+  virtual_ground_height: -30
 
   load_pcd_en: false
 
@@ -149,7 +149,7 @@ rog_map:
     # The frame rate of visualization [Hz], if set to 0, the visualization will not be triggered by frame.
     frame_rate: 0
     # visualization range along the odom [m].
-    range: [ 15, 15, 15]
+    range: [ 10, 10, 15]
     frame_id: "world"
     pub_unknown_map_en: true
 

@@ -58,6 +58,11 @@ namespace perfect_drone {
             yaw_ = cfg_.init_yaw;
             mesh_resource_ = cfg_.mesh_resource;
             q_ = Eigen::AngleAxisd(yaw_, Vec3::UnitZ());
+            // LiDAR mounting tilt: forward (nose-down) pitch about the body Y axis.
+            lidar_tilt_q_ = Eigen::Quaterniond(
+                    Eigen::AngleAxisd(cfg_.lidar_pitch_deg * M_PI / 180.0, Vec3::UnitY()));
+            cout << " -- [PerfectDrone] LiDAR mounting tilt: " << cfg_.lidar_pitch_deg
+                 << " deg (forward/nose-down)." << endl;
             odom_.header.frame_id = "world";
             odom_pub_timer_ = nh_.createTimer(ros::Duration(0.01), &PerfectDrone::publishOdom, this);
 
@@ -107,7 +112,16 @@ namespace perfect_drone {
 
         void publishPC() {
             pcl::PointCloud<marsim::PointType>::Ptr local_map(new pcl::PointCloud<marsim::PointType>);
-            render_ptr_->renderOnceInWorld(position_.cast<float>(), q_.cast<float>(), ros::Time::now().toSec(),
+            // Feed the renderer a RELATIVE timestamp (seconds since the first frame). The MARSIM
+            // time-based scan patterns (MID_360/AVIA) lose all precision with wall-clock time
+            // (~1e9 s); a small, monotonically increasing value keeps the pattern numerically
+            // exact and truly non-repetitive.
+            const double now = ros::Time::now().toSec();
+            if (render_t0_ < 0) render_t0_ = now;
+            // Apply the LiDAR mounting tilt in the body frame (right-multiply): the drone body
+            // (odom / TF / mesh) stays level; only the sensor's view is tilted.
+            const Eigen::Quaterniond q_lidar = q_ * lidar_tilt_q_;
+            render_ptr_->renderOnceInWorld(position_.cast<float>(), q_lidar.cast<float>(), now - render_t0_,
                                            local_map);
             sensor_msgs::PointCloud2 pc_msg;
             pcl::toROSMsg(*local_map, pc_msg);
@@ -121,6 +135,7 @@ namespace perfect_drone {
 
     private:
         nav_msgs::Path path_;
+        double render_t0_{-1};   // wall-clock epoch of first render; renderer gets (now - render_t0_)
         ros::Subscriber cmd_sub_;
         ros::Publisher odom_pub_, robot_pub_, pose_pub_, path_pub_, global_pc_pub_, local_pc_pub_, vel_pub_;
         ros::Timer odom_pub_timer_;
@@ -130,6 +145,7 @@ namespace perfect_drone {
         Vec3 position_, velocity_;
         double yaw_;
         Eigen::Quaterniond q_;
+        Eigen::Quaterniond lidar_tilt_q_{Eigen::Quaterniond::Identity()};  // LiDAR mounting tilt (body frame)
         nav_msgs::Odometry odom_;
         std::string mesh_resource_;
 

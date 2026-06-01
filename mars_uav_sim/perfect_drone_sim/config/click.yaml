@@ -11,10 +11,12 @@ init_yaw: 1.5741
 is_360lidar: true
 polar_resolution: 0.4
 downsample_res: 0.1
-vertical_fov: 178.0
+vertical_fov: 59.0
 sensing_blind: 0.1
 sensing_horizon: 70
 sensing_rate: 10
+# Forward LiDAR mounting tilt in degrees (+ = nose-down / looks down-forward, 0 = level).
+lidar_pitch_deg: 0.0
 print_time_consumption: false
 #  enum LiDARType{
 #  UNDEFINED = 0,
@@ -22,7 +24,7 @@ print_time_consumption: false
 #  GENERAL_360 = 2,
 #  MID_360 = 3
 #  };
-lidar_type: 3
+lidar_type: 2
 depth_image_en: false
 
 
