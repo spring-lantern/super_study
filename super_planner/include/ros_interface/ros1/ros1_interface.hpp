@@ -46,6 +46,7 @@ namespace ros_interface {
 
             exp_sfcs_pub_ = nh_.advertise<visualization_msgs::MarkerArray>("visualization/exp_sfc", 100);
             backup_sfc_pub_ = nh_.advertise<visualization_msgs::MarkerArray>("visualization/backup_sfc", 100);
+            fov_pub_ = nh_.advertise<visualization_msgs::MarkerArray>("visualization/fov_cut", 100);
 
             guide_path_pub_ = nh_.advertise<visualization_msgs::MarkerArray>("visualization/frontend_path", 100);
 
@@ -174,6 +175,32 @@ namespace ros_interface {
                                                   0.15,
                                                   resolution_ / 2);
             backup_sfc_pub_.publish(mkr_arr);
+        }
+
+        void vizFov(const vec_E<Mat3f> &tris) override {
+            if (!visualization_en_ || fov_pub_.getNumSubscribers() <= 0) {
+                return;
+            }
+            visualization_msgs::MarkerArray mkr_arr;
+            visualization_msgs::Marker m;
+            m.header.frame_id = "world";
+            m.header.stamp = ros::Time::now();
+            m.ns = "fov_cut";
+            m.id = 0;
+            m.type = visualization_msgs::Marker::TRIANGLE_LIST;
+            m.action = visualization_msgs::Marker::ADD;
+            m.pose.orientation.w = 1.0;
+            m.scale.x = m.scale.y = m.scale.z = 1.0;
+            m.color.r = 0.1; m.color.g = 0.6; m.color.b = 1.0; m.color.a = 0.25;
+            for (const auto &t : tris) {
+                for (int c = 0; c < 3; c++) {
+                    geometry_msgs::Point p;
+                    p.x = t(0, c); p.y = t(1, c); p.z = t(2, c);
+                    m.points.push_back(p);
+                }
+            }
+            mkr_arr.markers.push_back(m);
+            fov_pub_.publish(mkr_arr);
         }
 
         void vizGoalPath(const super_utils::vec_Vec3f &path) override {

@@ -38,6 +38,7 @@ namespace super_planner {
     class FOVChecker {
         Mat3Df four_pts_;
         Mat3Df sixteen_pts_;
+        Mat3f R_mount_{Mat3f::Identity()};   // lidar mounting rotation (lidar->body), e.g. forward tilt
 
     public:
         struct FOVConfig {
@@ -77,11 +78,13 @@ namespace super_planner {
         bool cutPolyByFov(const Vec3f & robot_p, const super_utils::Quatf & robot_q,
             const Vec3f & guide_p, Polytope & poly) const {
             const double small_x = 0.1;
-            Vec3f guide_p_B = robot_q.matrix().transpose() * (guide_p - robot_p);
-            double yaw_in_body_frame = atan2(guide_p_B.y(), guide_p_B.x());
+            // FOV is defined in the LIDAR frame; account for the mounting tilt (lidar->body = R_mount_).
+            const Mat3f R_lidar = robot_q.matrix() * R_mount_;
+            Vec3f guide_p_L = R_lidar.transpose() * (guide_p - robot_p);
+            double yaw_in_lidar_frame = atan2(guide_p_L.y(), guide_p_L.x());
             Mat3f rotation_matrix3;
-            rotation_matrix3 = Eigen::AngleAxisd(yaw_in_body_frame, Eigen::Vector3d::UnitZ());
-            Mat3f R = robot_q.matrix() * rotation_matrix3;
+            rotation_matrix3 = Eigen::AngleAxisd(yaw_in_lidar_frame, Eigen::Vector3d::UnitZ());
+            Mat3f R = R_lidar * rotation_matrix3;
             MatD4f fov_plane, temp_plane;
             vec_E<Mat3f> fov_plane_pt;
             Vec3f dir = (robot_p - guide_p).normalized();
@@ -97,21 +100,42 @@ namespace super_planner {
             return true;
         }
 
+        // Build the FOV wedge surface (triangles, world frame) for visualization, using the same
+        // orientation (mount tilt + guide azimuth) as cutPolyByFov.
+        void getFovVizTriangles(const Vec3f & robot_p, const super_utils::Quatf & robot_q,
+                                const Vec3f & guide_p, vec_E<Mat3f> & tris) const {
+            const double small_x = 0.1;
+            const Mat3f R_lidar = robot_q.matrix() * R_mount_;
+            Vec3f guide_p_L = R_lidar.transpose() * (guide_p - robot_p);
+            double yaw = atan2(guide_p_L.y(), guide_p_L.x());
+            Mat3f rot;
+            rot = Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ());
+            Mat3f R = R_lidar * rot;
+            Vec3f dir = (robot_p - guide_p).normalized();
+            getAllFovPlane(R, robot_p + dir * small_x * 2, tris);
+        }
+
         FOVChecker(const FOVType &fov_type,
                    const double &cone_fov_angle,
                    const double &lower_fov_angle,
-                   const double &upper_fov_angle) {
+                   const double &upper_fov_angle,
+                   const double &mount_pitch_deg = 0.0) {
             cfg_.type = fov_type;
             cfg_.angle = cone_fov_angle / 180.0 * M_PI;
             cfg_.lower_angle = lower_fov_angle / 180.0 * M_PI;
             cfg_.upper_angle = upper_fov_angle / 180.0 * M_PI;
+            // Lidar mounting rotation (lidar->body): forward (nose-down) pitch about the body Y axis.
+            R_mount_ = Eigen::AngleAxisd(mount_pitch_deg / 180.0 * M_PI,
+                                         Eigen::Vector3d::UnitY()).toRotationMatrix();
             switch (cfg_.type) {
                 case OMNI: {
-                    static const double sqrt2 = sqrt(2);
-                    static double zup = sin(upper_fov_angle) * 5;
-                    static double rup = cos(upper_fov_angle) * 5;
-                    static double zdown = sin(lower_fov_angle) * 5;
-                    static double rdown = cos(lower_fov_angle) * 5;
+                    const double sqrt2 = sqrt(2);
+                    // NB: use the RADIAN angles (cfg_), not the raw degree params, and don't cache
+                    // them in static locals (which froze the geometry to the first instance).
+                    const double zup = sin(cfg_.upper_angle) * 5;
+                    const double rup = cos(cfg_.upper_angle) * 5;
+                    const double zdown = sin(cfg_.lower_angle) * 5;
+                    const double rdown = cos(cfg_.lower_angle) * 5;
                     four_pts_.resize(3, 4);
                     four_pts_.col(0) = Eigen::Vector3d(rup, -3, zup);
                     four_pts_.col(1) = Eigen::Vector3d(rup, 3, zup);

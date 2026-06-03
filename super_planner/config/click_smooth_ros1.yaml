@@ -12,7 +12,12 @@ super_planner:
   backup_traj_en: true
   detailed_log_en: false
   visualization_en: true
-  use_fov_cut: false
+  use_fov_cut: true
+  # FOV-cut model = real Mid-360 envelope. Vertical FOV -7..+53 deg, plus forward (nose-down)
+  # mounting tilt that matches perfect_drone's lidar_pitch_deg.
+  fov_lower_deg: -7.0
+  fov_upper_deg: 53.0
+  fov_mount_pitch_deg: 15.0
   print_log: false
   visual_process: false
   frontend_in_known_free: true
@@ -115,8 +120,8 @@ rog_map:
   frontier_extraction_en: false
 
   # Virtual ceil and ground
-  virtual_ceil_height: 60.0
-  virtual_ground_height: -30
+  virtual_ceil_height: 20
+  virtual_ground_height: -20
 
   load_pcd_en: false
 
@@ -149,7 +154,7 @@ rog_map:
     # The frame rate of visualization [Hz], if set to 0, the visualization will not be triggered by frame.
     frame_rate: 0
     # visualization range along the odom [m].
-    range: [ 10, 10, 15]
+    range: [ 6, 6, 6]
     frame_id: "world"
     pub_unknown_map_en: true
 

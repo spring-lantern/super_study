@@ -58,8 +58,9 @@ namespace super_planner {
         planner_process_start_WT_ = ros_ptr_->getSimTime();
         fov_checker_ = std::make_shared<FOVChecker>(FOVType::OMNI,
                                                     -1.0,
-                                                    -35.0,
-                                                    35.0);
+                                                    cfg_.fov_lower_deg,
+                                                    cfg_.fov_upper_deg,
+                                                    cfg_.fov_mount_pitch_deg);
 
         const int neighbor_step = floor(cfg_.robot_r / cfg_.resolution);
         astar_ptr_->setFineInfNeighbors(neighbor_step);
@@ -939,6 +940,12 @@ namespace super_planner {
         }
 
         if (cfg_.use_fov_cut) {
+            {
+                // Visualize the FOV wedge actually used for clipping (real-time, per replan).
+                vec_E<Mat3f> fov_tris;
+                fov_checker_->getFovVizTriangles(robot_state_.p, robot_state_.q, seed_point, fov_tris);
+                ros_ptr_->vizFov(fov_tris);
+            }
             if (!fov_checker_->cutPolyByFov(robot_state_.p, robot_state_.q, seed_point,
                                             temp_poly)) {
                 ros_ptr_->warn(" -- [SUPER] cutPolyByFov failed, force return");

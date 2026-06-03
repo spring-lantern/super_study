@@ -48,6 +48,8 @@ namespace super_planner {
         bool detailed_log_en{false};
         bool backup_traj_en;
         bool use_fov_cut, print_log;
+        // FOV-cut model (real sensor envelope). Mid-360: lower=-7, upper=+53; mount pitch = forward tilt.
+        double fov_lower_deg, fov_upper_deg, fov_mount_pitch_deg;
         bool goal_vel_en,goal_yaw_en;
         bool visual_process;
         bool frontend_in_known_free;
@@ -89,6 +91,9 @@ namespace super_planner {
             loader.LoadParam("super_planner/goal_yaw_en", goal_yaw_en, false);
             loader.LoadParam("super_planner/visual_process", visual_process, false);
             loader.LoadParam("super_planner/use_fov_cut", use_fov_cut, false);
+            loader.LoadParam("super_planner/fov_lower_deg", fov_lower_deg, -7.0);
+            loader.LoadParam("super_planner/fov_upper_deg", fov_upper_deg, 53.0);
+            loader.LoadParam("super_planner/fov_mount_pitch_deg", fov_mount_pitch_deg, 0.0);
             loader.LoadParam("super_planner/frontend_in_known_free", frontend_in_known_free, false);
             loader.LoadParam("super_planner/safe_corridor_line_max_length", safe_corridor_line_max_length, 3.0);
             loader.LoadParam("super_planner/sensing_horizon", sensing_horizon, 3.0);

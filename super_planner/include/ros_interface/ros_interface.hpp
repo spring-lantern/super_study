@@ -105,6 +105,9 @@ namespace ros_interface{
 
         virtual void vizBackupSfc(const Polytope & sfc) = 0;
 
+        // FOV-cut wedge (triangles in world frame). Non-pure so it is optional to override.
+        virtual void vizFov(const vec_E<Mat3f> & fov_triangles) {}
+
         virtual void vizGoalPath(const vec_Vec3f & path) = 0;
 
         virtual void vizCommittedTraj(const Trajectory &committed_traj, const double & backup_traj_start_TT) = 0;
